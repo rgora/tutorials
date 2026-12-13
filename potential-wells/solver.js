@@ -71,5 +71,24 @@ function singleExact(w,v){
  for(let i=0;i<70;i++){const z=(lo+hi)/2;if(z+Math.asin(Math.min(1,z/z0))>Math.PI/2)hi=z;else lo=z;}
  return A*Math.pow((lo+hi)/w,2);
 }
-const api={A,solve,singleExact};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Wells=api;
+// Equal-weight superposition. Choose the relative sign to localise at left at t=0.
+function packet(s,u){
+ if(s.n!==2||s.states.length<2)throw new Error('Two bound states in two wells are required');
+ const a=s.states[0].y,b=s.states[1].y;
+ let overlap=0;for(let i=0;i<a.length;i++)if(s.x[i]<0)overlap+=a[i]*b[i]*s.h;
+ const sign=overlap>=0?1:-1,theta=Math.PI*u,density=new Float64Array(a.length);
+ let left=0,right=0,barrier=0;
+ for(let i=0;i<a.length;i++){
+  const d=Math.max(0,(a[i]*a[i]+b[i]*b[i]+2*sign*a[i]*b[i]*Math.cos(theta))/2);
+  density[i]=d;const prob=d*s.h;
+  if(s.x[i]<0)left+=prob;else if(s.x[i]>0)right+=prob;else{left+=prob/2;right+=prob/2;}
+  if(s.internal[i])barrier+=prob;
+ }
+ const gap=s.states[1].energy-s.states[0].energy;
+ // Discrete probability current on the link crossing the centre, consistent with H.
+ const i=s.x.findIndex(x=>x>=0)-1;
+ const current=A/(.6582119569*s.h)*sign*(b[i]*a[i+1]-a[i]*b[i+1])*Math.sin(theta);
+ return {density,left,right,barrier,current,transfer:4.135667696/(2*gap),sign};
+}
+const api={A,solve,singleExact,packet};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Wells=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

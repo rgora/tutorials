@@ -76,6 +76,7 @@ function render(){
  if(n===1&&states.length){const exact=Wells.singleExact(w,v);$('comparison').textContent=`${t('compare')}: ${fmt(exact,6)} eV; ${t('difference')}: ${fmt((states[0].energy-exact)*1000,3)} meV; ${t('box')}: ${fmt(Wells.A*Math.PI**2/w**2,5)} eV.`;}
  else $('comparison').textContent=t('nocompare');
  plot('waveplot',false);plot('densityplot',true);
+ window.dispatchEvent(new Event('wellschange'));
 }
 function compute(){
  const w=+$('width').value,b=+$('barrier').value,v=+$('height').value,n=+$('wells').value;
